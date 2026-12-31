@@ -7,101 +7,84 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 
-// 5-family design tokens for iNiRVoice — 1:1 aligned with iNiRPrint / iNiRCalendar / iNiRConnect
-// across Material (ii), iRiS, Waffle, NiHiL, and ANSi.
+// Palette, type scale, radii, and motion bridge for iNiRVoice across all five iNiR shell families.
 Singleton {
-    id: style
+    id: theme
 
     readonly property string family: Plugins.active || "ii"
-    readonly property bool isIris: style.family === "iris"
-    readonly property bool isNihil: style.family === "nihil"
-    readonly property bool isAnsi: style.family === "ansi"
-    readonly property bool isWaffle: style.family === "waffle"
-    readonly property bool isMaterial: !style.isIris && !style.isNihil && !style.isAnsi && !style.isWaffle
+    readonly property bool isIris: family === "iris"
+    readonly property bool isNihil: family === "nihil"
+    readonly property bool isAnsi: family === "ansi"
+    readonly property bool isWaffle: family === "waffle"
+    readonly property bool isMaterial: !isIris && !isNihil && !isAnsi && !isWaffle
 
-    readonly property bool usesFamilyTokens: style.isIris || style.isNihil || style.isAnsi
-        || (FamilyStyle.p !== null && !style.isWaffle && style.family !== "ii")
-    readonly property var _fp: (style.isIris && FamilyStyle.p && FamilyStyle.p.surface !== undefined) ? FamilyStyle.p : null
-    readonly property string ansiCase: String(Config.options?.ansi?.look?.letterCase ?? "lower")
-
-    readonly property real baseDensity: style._fp ? (style._fp.density ?? 1.0) : (style.usesFamilyTokens ? (FamilyStyle.typeScale ?? 1.0) : 1.0)
-    readonly property real density: style.baseDensity
+    readonly property var irisPack: (isIris && FamilyStyle.p && FamilyStyle.p.surface !== undefined) ? FamilyStyle.p : null
+    readonly property bool delegated: isIris || isNihil || isAnsi || (FamilyStyle.p !== null && !isWaffle && family !== "ii")
+    readonly property real scale: FamilyStyle.typeScale ?? 1.0
+    readonly property real density: irisPack ? (irisPack.density ?? 1.0) : (delegated ? scale : 1.0)
     readonly property bool motionEnabled: FamilyStyle.motionEnabled ?? true
-    readonly property bool dark: style.usesFamilyTokens
-        ? !(style._fp ? (style._fp.light ?? false) : (FamilyStyle.light ?? false))
-        : Qt.color(style.surface).hslLightness < 0.5
+    readonly property bool dark: delegated
+        ? !(irisPack ? (irisPack.light ?? false) : (FamilyStyle.light ?? false))
+        : Qt.color(surface).hslLightness < 0.5
 
-    // Surfaces & strokes (exact sibling plugin token hierarchy)
-    readonly property color surface: style._fp?.surface ?? (style.isAnsi
-        ? FamilyStyle.surface
-        : (style.usesFamilyTokens ? FamilyStyle.bodySurface : Appearance.colors.colLayer2Base))
-    readonly property color bodySurface: style._fp?.surface ?? (style.usesFamilyTokens ? FamilyStyle.bodySurface : Appearance.colors.colLayer2Base)
-    readonly property color fill: style.usesFamilyTokens ? FamilyStyle.fill : Appearance.colors.colLayer1Base
-    readonly property color formPlate: style._fp?.formPlate ?? (style.usesFamilyTokens ? FamilyStyle.fill : Appearance.colors.colLayer3Base)
-    readonly property color fillHover: style.usesFamilyTokens ? FamilyStyle.fillHover : Appearance.colors.colLayer3Hover
-    readonly property color fillActive: style.usesFamilyTokens ? FamilyStyle.fillActive : Appearance.colors.colLayer3Active
+    // Layered surfaces
+    readonly property color surface: irisPack?.surface ?? (isAnsi ? FamilyStyle.surface : (delegated ? FamilyStyle.bodySurface : Appearance.colors.colLayer2Base))
+    readonly property color bodySurface: irisPack?.surface ?? (delegated ? FamilyStyle.bodySurface : Appearance.colors.colLayer2Base)
+    readonly property color fill: delegated ? FamilyStyle.fill : Appearance.colors.colLayer1Base
+    readonly property color formPlate: irisPack?.formPlate ?? (delegated ? FamilyStyle.fill : Appearance.colors.colLayer3Base)
+    readonly property color fillHover: delegated ? FamilyStyle.fillHover : Appearance.colors.colLayer3Hover
+    readonly property color fillActive: delegated ? FamilyStyle.fillActive : Appearance.colors.colLayer3Active
     readonly property color fillQuiet: FamilyStyle.fillQuiet
-    readonly property color plateEdge: style._fp?.plateEdge ?? (style.usesFamilyTokens ? FamilyStyle.border : Appearance.colors.colLayer0Border)
-    readonly property color hairline: style._fp?.hairline ?? (style.usesFamilyTokens ? FamilyStyle.border : Appearance.colors.colOutlineVariant)
-    readonly property color border: style._fp?.border ?? (style.isAnsi
-        ? FamilyStyle.border
-        : (style.usesFamilyTokens ? FamilyStyle.hairlineStrong : Appearance.colors.colOutlineVariant))
+    readonly property color plateEdge: irisPack?.plateEdge ?? (delegated ? FamilyStyle.border : Appearance.colors.colLayer0Border)
+    readonly property color hairline: irisPack?.hairline ?? (delegated ? FamilyStyle.border : Appearance.colors.colOutlineVariant)
+    readonly property color border: irisPack?.border ?? (isAnsi ? FamilyStyle.border : (delegated ? FamilyStyle.hairlineStrong : Appearance.colors.colOutlineVariant))
 
-    // Ink & semantic tones
-    readonly property color text: style.usesFamilyTokens ? FamilyStyle.text : Appearance.colors.colOnLayer2
-    readonly property color subtext: style.usesFamilyTokens ? FamilyStyle.subtext : Appearance.colors.colSubtext
-    readonly property color muted: style._fp?.muted ?? FamilyStyle.textTertiary
-    readonly property color accent: style.usesFamilyTokens ? FamilyStyle.accent : Appearance.colors.colPrimary
-    readonly property color accentFill: style._fp?.accentFill ?? style.accent
-    readonly property color accentHover: style._fp?.accentHover ?? (style.usesFamilyTokens
-        ? ColorUtils.mix(FamilyStyle.accent, FamilyStyle.inkOnAccent, 0.86)
-        : Appearance.colors.colPrimaryHover)
-    readonly property color inkOnAccentFill: style._fp?.inkOnAccentFill ?? (style.usesFamilyTokens ? FamilyStyle.inkOnAccent : Appearance.colors.colOnPrimary)
-    readonly property color inkOnAccent: style.inkOnAccentFill
-    readonly property color success: style.usesFamilyTokens ? FamilyStyle.success : Appearance.colors.colSuccess
-    readonly property color warning: style._fp?.warning ?? (style.isAnsi
-        ? FamilyStyle.secondaryAccent
-        : (style.usesFamilyTokens ? FamilyStyle.accent : (Appearance.colors.colTertiary ?? Appearance.colors.colPrimary)))
-    readonly property color danger: style.usesFamilyTokens ? FamilyStyle.danger : Appearance.colors.colError
+    // Foreground & semantic accents
+    readonly property color text: delegated ? FamilyStyle.text : Appearance.colors.colOnLayer2
+    readonly property color subtext: delegated ? FamilyStyle.subtext : Appearance.colors.colSubtext
+    readonly property color muted: irisPack?.muted ?? FamilyStyle.textTertiary
+    readonly property color accent: delegated ? FamilyStyle.accent : Appearance.colors.colPrimary
+    readonly property color accentFill: irisPack?.accentFill ?? accent
+    readonly property color accentHover: irisPack?.accentHover ?? (delegated ? ColorUtils.mix(FamilyStyle.accent, FamilyStyle.inkOnAccent, 0.86) : Appearance.colors.colPrimaryHover)
+    readonly property color inkOnAccentFill: irisPack?.inkOnAccentFill ?? (delegated ? FamilyStyle.inkOnAccent : Appearance.colors.colOnPrimary)
+    readonly property color inkOnAccent: inkOnAccentFill
+    readonly property color success: delegated ? FamilyStyle.success : Appearance.colors.colSuccess
+    readonly property color warning: irisPack?.warning ?? (isAnsi ? FamilyStyle.secondaryAccent : (delegated ? FamilyStyle.accent : (Appearance.colors.colTertiary ?? Appearance.colors.colPrimary)))
+    readonly property color danger: delegated ? FamilyStyle.danger : Appearance.colors.colError
 
-    // Typography
-    readonly property string fontMain: style._fp?.fontRead ?? FamilyStyle.fontMain
+    // Fonts & responsive type tokens
+    readonly property string fontMain: irisPack?.fontRead ?? FamilyStyle.fontMain
     readonly property string fontTitle: FamilyStyle.fontTitle
-    readonly property string fontNumbers: FamilyStyle.fontNumbers
-    readonly property string fontMono: style._fp?.fontMono ?? (style.isAnsi ? FamilyStyle.fontMain : Appearance.font.family.monospace)
+    readonly property string fontMono: irisPack?.fontMono ?? (isAnsi ? FamilyStyle.fontMain : Appearance.font.family.monospace)
 
-    readonly property real _ts: FamilyStyle.typeScale ?? 1.0
-    readonly property int typeHeadline: Math.max(12, style._fp?.typeHeadline ?? (style.usesFamilyTokens ? (FamilyStyle.typeTitle ?? 15) : Math.round(15 * style._ts)))
-    readonly property int typeBody: Math.max(11, style._fp?.typeBody ?? (style.usesFamilyTokens ? (FamilyStyle.typeLabel ?? 14) : Math.round(14 * style._ts)))
-    readonly property int typeLabel: Math.max(11, style._fp?.typeLabel ?? (style.usesFamilyTokens ? (FamilyStyle.typeLabel ?? 13) : Math.round(13 * style._ts)))
-    readonly property int typeMeta: Math.max(10, style._fp?.typeMeta ?? (style.usesFamilyTokens ? (FamilyStyle.typeMeta ?? 12) : Math.round(12 * style._ts)))
-    readonly property int typeCaption: Math.max(9, style._fp?.typeCaption ?? (style.usesFamilyTokens ? (FamilyStyle.typeFootnote ?? 11) : Math.round(11 * style._ts)))
+    readonly property int typeHeadline: Math.max(12, irisPack?.typeHeadline ?? (delegated ? (FamilyStyle.typeTitle ?? 15) : Appearance.font.pixelSize.normal))
+    readonly property int typeBody: Math.max(11, irisPack?.typeBody ?? (delegated ? (FamilyStyle.typeLabel ?? 14) : Appearance.font.pixelSize.small))
+    readonly property int typeLabel: Math.max(11, irisPack?.typeLabel ?? (delegated ? (FamilyStyle.typeLabel ?? 13) : Appearance.font.pixelSize.small))
+    readonly property int typeMeta: Math.max(10, irisPack?.typeMeta ?? (delegated ? (FamilyStyle.typeMeta ?? 12) : Appearance.font.pixelSize.smaller))
+    readonly property int typeCaption: Math.max(9, irisPack?.typeCaption ?? (delegated ? (FamilyStyle.typeFootnote ?? 11) : Appearance.font.pixelSize.smallest))
+    readonly property int typeMicro: Math.max(9, typeCaption - 1)
 
-    // Radii
-    readonly property int radiusPanel: style._fp?.radiusPanel ?? (style.isAnsi
-        ? 0
-        : (style.isNihil ? (FamilyStyle.radiusCard ?? 14) : (style.isWaffle ? Appearance.rounding.normal : Appearance.rounding.large)))
-    readonly property int radiusCard: style.isAnsi ? 0 : (style.usesFamilyTokens ? (FamilyStyle.radiusCard ?? 12) : Appearance.rounding.normal)
-    readonly property int radiusTile: style.isAnsi ? 0 : (style.usesFamilyTokens ? (FamilyStyle.radiusTile ?? 8) : Appearance.rounding.small)
-    readonly property int radiusRow: style.isAnsi ? 0 : (style.usesFamilyTokens ? (FamilyStyle.radiusRow ?? 6) : Appearance.rounding.verysmall)
-    readonly property int radiusButton: style.isAnsi ? 0 : (style._fp?.radiusSmall ?? (style.usesFamilyTokens ? (FamilyStyle.radiusTile ?? 8) : Appearance.rounding.small))
+    // Corner radii
+    readonly property int radiusPanel: irisPack?.radiusPanel ?? (isAnsi ? 0 : (isNihil ? (FamilyStyle.radiusCard ?? 14) : (isWaffle ? Appearance.rounding.normal : Appearance.rounding.large)))
+    readonly property int radiusCard: isAnsi ? 0 : (delegated ? (FamilyStyle.radiusCard ?? 12) : Appearance.rounding.normal)
+    readonly property int radiusTile: isAnsi ? 0 : (delegated ? (FamilyStyle.radiusTile ?? 8) : Appearance.rounding.small)
+    readonly property int radiusRow: isAnsi ? 0 : (delegated ? (FamilyStyle.radiusRow ?? 6) : Appearance.rounding.verysmall)
+    readonly property int radiusButton: isAnsi ? 0 : (irisPack?.radiusSmall ?? (delegated ? (FamilyStyle.radiusTile ?? 8) : Appearance.rounding.small))
 
-    // Motion
+    // Timing helpers
     readonly property int feedbackDuration: FamilyStyle.feedbackDuration ?? 100
-    readonly property int revealDuration: style.motionEnabled ? Math.max(140, Math.round(style.feedbackDuration * 1.4)) : 0
-    readonly property int settleDuration: style._fp?.settleDuration ?? 240
+    readonly property int revealDuration: motionEnabled ? Math.max(140, Math.round(feedbackDuration * 1.4)) : 0
+    readonly property int settleDuration: irisPack?.settleDuration ?? 240
     readonly property int feedbackEasing: Easing.OutCubic
 
-    function pillRadius(height: real): int { return style.isAnsi ? 0 : Math.round(height / 2) }
-    function compactRadius(px: real): int { return style.isAnsi ? 0 : Math.round(px * style.density) }
-    function pressScale(target: real): real { return style.motionEnabled && !style.isAnsi ? target : 1.0 }
+    function pillRadius(h: real): int { return isAnsi ? 0 : Math.round(h / 2) }
     function weight(w: int): int { return FamilyStyle.weight(w) }
-    function say(text: string): string {
-        if (!style.isAnsi) return text
-        if (style.ansiCase === "upper") return text.toUpperCase()
-        if (style.ansiCase === "lower") return text.toLowerCase()
-        return text
-    }
     function tintFill(c: color): color { return FamilyStyle.tintFill(c) }
     function tintFillHover(c: color): color { return FamilyStyle.tintFillHover(c) }
+
+    function say(str: string): string {
+        if (!isAnsi) return str
+        const mode = String(Config.options?.ansi?.look?.letterCase ?? "lower")
+        return mode === "upper" ? str.toUpperCase() : (mode === "lower" ? str.toLowerCase() : str)
+    }
 }

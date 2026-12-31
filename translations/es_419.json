@@ -140,7 +140,7 @@
     "action.install": "Instalar",
     "settings.microphone": "Micrófono",
     "settings.micAuto": "Auto (Bluetooth seguro)",
-    "settings.localEngineHint": "Motor local (Whisper + TTS) — 1 clic sin sudo",
+    "settings.localEngineHint": "Motor local (Whisper + TTS) — instalación en 1 clic a nivel de usuario",
     "settings.stt": "Voz a texto (STT)",
     "settings.provider": "Proveedor",
     "settings.language": "Idioma",

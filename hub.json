@@ -3,12 +3,12 @@
     "version": "1.0.0",
     "changes": {
         "1.0.0": [
-            "Initial release: global Wayland voice dictation, Voice Memos Studio, Visual Voice Routines Builder, and neural TTS",
-            "Native 5-family surfaces: Material (ii), iRiS (IrisMorphSurface/IrisPlate/IrisSquircle), Waffle, NiHiL (NGlass/NFold), and ANSi TUI",
-            "Voice Memos Studio: interactive seekable 48-peak waveform scrubber, auto-transcribe & auto-title, speed control, tags, pins, search, and OGG/MP3/WAV export",
-            "Visual Voice Routines Builder: multi-step routines combining auto-detected installed PC apps, web/video/background audio (mpv), native iNiR actions (DND, Pomodoro, Game Mode, Dark/Light, families), and TTS replies",
-            "Hybrid STT engine: offline Whisper (pywhispercpp/whisper-cli + 6-connection parallel Q5/Full GGML downloader) plus Groq, Gemini, and OpenAI",
-            "Animated bottom audio-only dictation pill with smart Bluetooth A2DP-safe microphone routing, bilingual EN/ES UI, 10-language voice commands, and standalone window mode"
+            "Global Wayland dictation pill, Voice Memos Studio, Visual Voice Routines Builder, and neural TTS",
+            "Native 5-family surfaces: Material (ii), iRiS, Waffle, NiHiL, and ANSi TUI",
+            "Voice Memos Studio: seekable 48-peak waveform, speed control, tags, pins, auto-transcribe, and OGG/MP3/WAV export",
+            "Visual Voice Routines: multi-step routines combining detected PC apps, web/video/BG audio, native iNiR actions, and TTS",
+            "Hybrid STT: offline Q5/Full Whisper with 6-connection parallel downloader plus Groq, Gemini, and OpenAI",
+            "Smart Bluetooth A2DP-safe mic routing, bilingual EN/ES UI, 10-language voice commands, and standalone window mode"
         ]
     },
     "summary": "Global dictation, voice memos, visual voice routines and neural TTS",

@@ -145,7 +145,7 @@ ColumnLayout {
                     implicitWidth: 18; implicitHeight: 18
                     cursorShape: Qt.PointingHandCursor
                     onClicked: VoiceState.memoSearch = ""
-                    Text { anchors.centerIn: parent; text: "✕"; color: VoiceStyle.muted; font.pixelSize: 10 }
+                    Text { anchors.centerIn: parent; text: "✕"; color: VoiceStyle.muted; font.pixelSize: VoiceStyle.typeMicro }
                 }
             }
         }
@@ -285,7 +285,7 @@ ColumnLayout {
                             textFormat: Text.PlainText
                             color: memoCard.isPlaying ? VoiceStyle.inkOnAccent : VoiceStyle.text
                             font.family: VoiceStyle.fontMono
-                            font.pixelSize: 11
+                            font.pixelSize: VoiceStyle.typeCaption
                             font.weight: Font.Bold
                         }
                     }
@@ -408,7 +408,7 @@ ColumnLayout {
                             text: starBtn.isPin ? "*" : "."
                             color: starBtn.isPin ? VoiceStyle.warning : VoiceStyle.muted
                             font.family: VoiceStyle.fontMono
-                            font.pixelSize: 12
+                            font.pixelSize: VoiceStyle.typeMeta
                         }
                     }
                 }

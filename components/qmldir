@@ -1,6 +1,9 @@
 VoiceWaveform 1.0 VoiceWaveform.qml
 MemoWaveScrubber 1.0 MemoWaveScrubber.qml
 RoutineEditor 1.0 RoutineEditor.qml
+RoutineActionPicker 1.0 RoutineActionPicker.qml
+RoutineCard 1.0 RoutineCard.qml
+SettingsModelsTab 1.0 SettingsModelsTab.qml
 VoiceButton 1.0 VoiceButton.qml
 VoiceSwitch 1.0 VoiceSwitch.qml
 VoiceSettingRow 1.0 VoiceSettingRow.qml

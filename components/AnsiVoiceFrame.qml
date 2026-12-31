@@ -1,106 +1,56 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.modules.common
-import qs.modules.common.functions
+import qs.services
 import "../state"
 
-// Authentic ANSi terminal box frame for iNiRVoice: ground-masked title, status, and footer
-// breaking the border line, honoring ansi.look.frame / stroke / title / titleAlign / letterCase.
+// Minimal broken-line terminal box specifically tailored for iNiRVoice in ANSi mode.
 Item {
-    id: root
+    id: box
 
     property string title: ""
-    property bool rawTitle: false
     property string status: ""
     property string footer: ""
+    property bool focused: false
     property bool ground: false
     property color groundColor: VoiceStyle.surface
-    property bool focused: false
-    property color lineColor: root.focused ? VoiceStyle.accent : VoiceStyle.border
-    property color titleColor: root.focused ? VoiceStyle.accent : VoiceStyle.subtext
-    property int padX: 12
+    property int padX: 10
     property int padY: 6
-    default property alias content: body.data
+    default property alias body: slot.data
 
-    readonly property string frameStyle: String(Config.options?.ansi?.look?.frame ?? "round")
-    readonly property bool hasBorder: root.frameStyle !== "none"
-    readonly property string labelStyle: String(Config.options?.ansi?.look?.title ?? "line")
-    readonly property string labelAlign: String(Config.options?.ansi?.look?.titleAlign ?? "left")
-    readonly property int baseStroke: Math.max(1, Math.min(4, Math.round(Number(Config.options?.ansi?.look?.stroke ?? 0)) || 1))
-    readonly property int strokePx: root.frameStyle === "block" ? Math.max(3, root.baseStroke + 2)
-        : root.frameStyle === "heavy" ? Math.max(2, root.baseStroke + 1)
-        : root.baseStroke
-    readonly property int cornerPx: root.frameStyle === "round" ? Math.min(VoiceStyle.radiusCard, 8) : 0
-    readonly property int headerRowH: Math.max(16, Math.round(VoiceStyle.typeCaption * 1.45))
-    readonly property int topInset: (root.hasBorder || root.title.length > 0 || root.status.length > 0 ? root.headerRowH : 0) + root.padY
-    readonly property int bottomInset: (root.footer.length > 0 ? root.headerRowH : (root.hasBorder ? 6 : 0)) + root.padY
-    readonly property color maskBg: root.ground ? Qt.alpha(root.groundColor, 1.0) : Qt.alpha(VoiceStyle.bodySurface, 1.0)
-    readonly property color inverseFg: ColorUtils.contrastRatio(root.maskBg, root.lineColor) >= ColorUtils.contrastRatio(root.titleColor, root.lineColor)
-        ? root.maskBg : root.titleColor
-
-    implicitHeight: Math.max(root.topInset + root.bottomInset + 8, body.childrenRect.height + root.topInset + root.bottomInset)
-
-    function formatLabel(raw: string, strong: bool): string {
-        if (raw.length === 0) return ""
-        const text = root.rawTitle && strong ? raw : VoiceStyle.say(raw)
-        if (root.labelStyle === "bracket") return `[ ${text} ]`
-        if (root.labelStyle === "tab") return `│ ${text} │`
-        return ` ${text} `
-    }
+    readonly property int topInset: Math.max(12, Math.round((box.title || box.status ? 18 : 8) * VoiceStyle.density)) + box.padY
+    readonly property int bottomInset: Math.max(8, Math.round((box.footer ? 16 : 6) * VoiceStyle.density)) + box.padY
+    readonly property color ruleColor: box.focused ? VoiceStyle.accent : VoiceStyle.border
 
     Rectangle {
+        visible: box.ground
         anchors.fill: parent
-        anchors.topMargin: root.hasBorder ? Math.floor(root.headerRowH / 2) : 0
-        anchors.bottomMargin: root.footer.length > 0 ? Math.floor(root.headerRowH / 2) : 0
-        visible: root.ground
-        radius: root.cornerPx
-        color: root.groundColor
+        anchors.margins: 1
+        color: box.groundColor
     }
 
+    // Crisp 1px perimeter with cut-outs behind header/footer text
     Rectangle {
         anchors.fill: parent
-        anchors.topMargin: Math.floor(root.headerRowH / 2)
-        anchors.bottomMargin: root.footer.length > 0 ? Math.floor(root.headerRowH / 2) : 0
-        visible: root.hasBorder
         color: "transparent"
-        radius: root.cornerPx
-        border.width: root.strokePx
-        border.color: root.lineColor
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: root.strokePx + 2
-            visible: root.frameStyle === "double"
-            color: "transparent"
-            border.width: 1
-            border.color: root.lineColor
-        }
+        border.width: 1
+        border.color: box.ruleColor
     }
 
+    // Left title badge breaking the top rule
     Rectangle {
-        id: titleChip
-        readonly property bool inv: root.labelStyle === "inverse"
-        visible: root.title.length > 0
-        y: 0
-        x: root.labelAlign === "center"
-            ? Math.round((root.width - width) / 2)
-            : root.labelAlign === "right"
-                ? Math.max(8, root.width - width - 10)
-                : 10
-        width: Math.min(Math.max(0, root.width - 20), titleTxt.implicitWidth + 6)
-        height: root.headerRowH
-        color: inv ? root.lineColor : root.maskBg
-
+        visible: box.title.length > 0
+        x: 10
+        y: -Math.round(height * 0.45)
+        width: titleLbl.implicitWidth + 10
+        height: titleLbl.implicitHeight + 2
+        color: box.groundColor
         Text {
-            id: titleTxt
+            id: titleLbl
             anchors.centerIn: parent
-            width: parent.width - 4
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-            text: root.formatLabel(root.title, true)
+            text: VoiceStyle.say(box.title)
             textFormat: Text.PlainText
-            color: titleChip.inv ? root.inverseFg : root.titleColor
+            color: box.focused ? VoiceStyle.accent : VoiceStyle.text
             font.family: VoiceStyle.fontMono
             font.pixelSize: VoiceStyle.typeCaption
             font.weight: Font.Bold
@@ -108,23 +58,19 @@ Item {
         }
     }
 
+    // Right status readout breaking the top rule
     Rectangle {
-        id: statusChip
-        readonly property real availW: Math.max(0, root.width - 24 - (titleChip.visible ? titleChip.width + 8 : 0))
-        visible: root.status.length > 0 && statusChip.availW > 24
-        y: 0
-        x: root.labelAlign === "right" ? 10 : Math.max(10, root.width - width - 10)
-        width: Math.min(statusChip.availW, statusTxt.implicitWidth + 6)
-        height: root.headerRowH
-        color: root.maskBg
-
+        visible: box.status.length > 0
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        y: -Math.round(height * 0.45)
+        width: statusLbl.implicitWidth + 10
+        height: statusLbl.implicitHeight + 2
+        color: box.groundColor
         Text {
-            id: statusTxt
+            id: statusLbl
             anchors.centerIn: parent
-            width: parent.width - 4
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-            text: root.formatLabel(root.status, false)
+            text: VoiceStyle.say(box.status)
             textFormat: Text.PlainText
             color: VoiceStyle.subtext
             font.family: VoiceStyle.fontMono
@@ -133,20 +79,19 @@ Item {
         }
     }
 
+    // Bottom key-hints footer breaking the bottom rule
     Rectangle {
-        visible: root.footer.length > 0
-        y: Math.max(0, root.height - root.headerRowH)
-        x: 10
-        width: Math.min(Math.max(0, root.width - 20), footerTxt.implicitWidth + 8)
-        height: root.headerRowH
-        color: root.maskBg
-
+        visible: box.footer.length > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: -Math.round(height * 0.45)
+        width: footerLbl.implicitWidth + 12
+        height: footerLbl.implicitHeight + 2
+        color: box.groundColor
         Text {
-            id: footerTxt
+            id: footerLbl
             anchors.centerIn: parent
-            width: parent.width - 4
-            elide: Text.ElideRight
-            text: ` ${VoiceStyle.say(root.footer)} `
+            text: VoiceStyle.say(box.footer)
             textFormat: Text.PlainText
             color: VoiceStyle.muted
             font.family: VoiceStyle.fontMono
@@ -156,11 +101,13 @@ Item {
     }
 
     Item {
-        id: body
-        anchors.fill: parent
-        anchors.leftMargin: root.padX
-        anchors.rightMargin: root.padX
-        anchors.topMargin: root.topInset
-        anchors.bottomMargin: root.bottomInset
+        id: slot
+        anchors {
+            fill: parent
+            leftMargin: box.padX + 2
+            rightMargin: box.padX + 2
+            topMargin: box.topInset
+            bottomMargin: box.bottomInset
+        }
     }
 }

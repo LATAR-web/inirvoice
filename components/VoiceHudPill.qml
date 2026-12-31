@@ -131,7 +131,7 @@ PanelWindow {
                 radius: Math.max(0, pillBg.radius - 1)
                 color: "transparent"
                 border.width: 1
-                border.color: Qt.alpha(VoiceStyle.dark ? "#ffffff" : "#ffffff", VoiceStyle.dark ? 0.08 : 0.35)
+                border.color: Qt.alpha(VoiceStyle.plateEdge, VoiceStyle.dark ? 0.25 : 0.55)
             }
         }
 

@@ -140,7 +140,7 @@
     "action.install": "Install",
     "settings.microphone": "Microphone",
     "settings.micAuto": "Auto (Bluetooth-safe)",
-    "settings.localEngineHint": "Local Engine (Whisper + Neural TTS) — 1-click, no sudo",
+    "settings.localEngineHint": "Local Engine (Whisper + Neural TTS) — 1-click user-local install",
     "settings.stt": "Speech-to-Text (STT)",
     "settings.provider": "Provider",
     "settings.language": "Language",
