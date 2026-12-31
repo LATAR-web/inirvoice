@@ -1,0 +1,2 @@
+singleton VoiceStyle 1.0 VoiceStyle.qml
+singleton VoiceState 1.0 VoiceState.qml

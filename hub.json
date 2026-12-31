@@ -1,0 +1,44 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "changes": {
+        "1.0.0": [
+            "Initial release: global Wayland voice dictation, Voice Memos Studio, Visual Voice Routines Builder, and neural TTS",
+            "Native 5-family surfaces: Material (ii), iRiS (IrisMorphSurface/IrisPlate/IrisSquircle), Waffle, NiHiL (NGlass/NFold), and ANSi TUI",
+            "Voice Memos Studio: interactive seekable 48-peak waveform scrubber, auto-transcribe & auto-title, speed control, tags, pins, search, and OGG/MP3/WAV export",
+            "Visual Voice Routines Builder: multi-step routines combining auto-detected installed PC apps, web/video/background audio (mpv), native iNiR actions (DND, Pomodoro, Game Mode, Dark/Light, families), and TTS replies",
+            "Hybrid STT engine: offline Whisper (pywhispercpp/whisper-cli + 6-connection parallel Q5/Full GGML downloader) plus Groq, Gemini, and OpenAI",
+            "Animated bottom audio-only dictation pill with smart Bluetooth A2DP-safe microphone routing, bilingual EN/ES UI, 10-language voice commands, and standalone window mode"
+        ]
+    },
+    "summary": "Global dictation, voice memos, visual voice routines and neural TTS",
+    "description": "Complete native voice studio for iNiR across all five shell families (Material, iRiS, Waffle, NiHiL, and ANSi): animated bottom-pill global Wayland dictation (wtype/ydotool/clipboard + VAD auto-stop + Bluetooth A2DP-safe mic routing), interactive waveform Voice Memos Studio with auto-transcribe and OGG/MP3/WAV export, Visual Multi-Step Voice Routines Builder (auto-detected installed apps, web/video/background audio, native iNiR DND/Pomodoro/Game Mode/Theme actions), 10-language voice commands, neural TTS (Edge-TTS, Piper, espeak-ng), and hybrid offline Q5 Whisper + Groq/Gemini/OpenAI STT.",
+    "authors": [
+        "LATAR-web"
+    ],
+    "license": "MIT",
+    "tags": [
+        "voice",
+        "dictation",
+        "whisper",
+        "tts",
+        "memos",
+        "routines"
+    ],
+    "permissions": [
+        "process",
+        "files",
+        "network"
+    ],
+    "hosts": [
+        "huggingface.co",
+        "api.groq.com",
+        "api.openai.com",
+        "generativelanguage.googleapis.com",
+        "pypi.org",
+        "files.pythonhosted.org"
+    ],
+    "minInir": "3.1.0",
+    "provides": "modules/inirvoice",
+    "preview": "preview.webp"
+}
